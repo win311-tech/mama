@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4eee3">
+  <title>A Note for You</title>
+  <style>
+    :root {
+      --paper: #f4eee3;
+      --paper-light: #fbf8f1;
+      --ink: #302925;
+      --soft-ink: #68605a;
+      --rose: #9d5d62;
+      --rose-dark: #7f454b;
+      --pink: #ead1d1;
+      --line: rgba(48, 41, 37, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-width: 280px;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(234, 209, 209, 0.55), transparent 20rem),
+        linear-gradient(135deg, rgba(157, 93, 98, 0.04), transparent 38%),
+        var(--paper);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.7;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.18;
+      background-image:
+        repeating-linear-gradient(0deg, transparent 0, transparent 3px, rgba(80, 55, 48, 0.025) 4px);
+    }
+
+    .page {
+      position: relative;
+      min-height: 100vh;
+    }
+
+    .hero {
+      min-height: 100svh;
+      display: grid;
+      align-content: center;
+      padding: clamp(2rem, 7vw, 5.5rem) clamp(1.25rem, 7vw, 6rem);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-inner {
+      width: min(100%, 72rem);
+      margin-inline: auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(5rem, 14vw, 10rem);
+      gap: clamp(1.5rem, 5vw, 5rem);
+      align-items: end;
+    }
+
+    .eyebrow {
+      margin: 0 0 1.25rem;
+      color: var(--rose-dark);
+      font-size: 0.78rem;
+      font-weight: 750;
+      letter-spacing: 0.19em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 12ch;
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(3.2rem, 10vw, 8.25rem);
+      font-weight: 400;
+      line-height: 0.87;
+      letter-spacing: -0.055em;
+    }
+
+    .intro {
+      max-width: 38rem;
+      margin: clamp(1.5rem, 4vw, 2.5rem) 0 0;
+      color: var(--soft-ink);
+      font-size: clamp(1rem, 1.6vw, 1.15rem);
+      text-wrap: pretty;
+    }
+
+    .heart-mark {
+      position: relative;
+      width: clamp(4.5rem, 12vw, 8.5rem);
+      aspect-ratio: 1;
+      justify-self: end;
+      align-self: start;
+      transform: rotate(-8deg);
+    }
+
+    .heart-mark::before,
+    .heart-mark::after {
+      content: "";
+      position: absolute;
+      width: 49%;
+      height: 78%;
+      top: 8%;
+      border: 2px solid var(--rose);
+      border-radius: 50% 50% 12% 12%;
+    }
+
+    .heart-mark::before {
+      left: 26%;
+      transform: rotate(-45deg);
+      transform-origin: 0 100%;
+    }
+
+    .heart-mark::after {
+      right: 26%;
+      transform: rotate(45deg);
+      transform-origin: 100% 100%;
+    }
+
+    .heart-mark span {
+      position: absolute;
+      right: -0.2rem;
+      bottom: -0.25rem;
+      color: var(--rose-dark);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(0.65rem, 1.2vw, 0.8rem);
+      font-style: italic;
+      transform: rotate(8deg);
+    }
+
+    .letter-wrap {
+      scroll-margin-top: 1rem;
+      padding: clamp(4rem, 9vw, 8rem) clamp(1.25rem, 7vw, 6rem);
+    }
+
+    .letter-layout {
+      width: min(100%, 68rem);
+      margin-inline: auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(15rem, 22rem);
+      gap: clamp(3rem, 9vw, 8rem);
+      align-items: start;
+    }
+
+    .cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      min-height: 44px;
+      margin-top: clamp(1.5rem, 4vw, 2.25rem);
+      padding: 0.7rem 0.15rem;
+      color: var(--rose-dark);
+      font-size: 0.95rem;
+      font-weight: 750;
+      text-decoration: none;
+      border-bottom: 1px solid currentColor;
+    }
+
+    .cta::after {
+      content: "↓";
+      transition: transform 180ms ease;
+    }
+
+    .cta:hover::after {
+      transform: translateY(3px);
+    }
+
+    .cta:focus-visible,
+    .reminder-button:focus-visible {
+      outline: 3px solid rgba(157, 93, 98, 0.38);
+      outline-offset: 4px;
+    }
+
+    .letter {
+      min-width: 0;
+      padding: clamp(2rem, 5vw, 4rem);
+      background: var(--paper-light);
+      border: 1px solid var(--line);
+      box-shadow: 0.75rem 0.75rem 0 rgba(157, 93, 98, 0.08);
+    }
+
+    .letter h2 {
+      margin: 0 0 1.75rem;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.8rem, 4vw, 3.25rem);
+      font-weight: 400;
+      line-height: 1;
+      letter-spacing: -0.03em;
+    }
+
+    .letter p {
+      max-width: 39rem;
+      margin: 0 0 1.35rem;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.02rem, 1.6vw, 1.12rem);
+      line-height: 1.78;
+    }
+
+    .letter p:first-of-type::first-letter {
+      float: left;
+      margin: 0.08em 0.08em 0 0;
+      color: var(--rose);
+      font-size: 3.25em;
+      line-height: 0.78;
+    }
+
+    .letter p:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .signoff {
+      margin-top: 2.5rem;
+      color: var(--rose-dark);
+      font-style: italic;
+    }
+
+    .reminder {
+      position: sticky;
+      top: 2rem;
+      margin-top: 0.75rem;
+      padding: 1.25rem 0 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .reminder-label {
+      display: block;
+      margin-bottom: 0.65rem;
+      color: var(--rose-dark);
+      font-size: 0.75rem;
+      font-weight: 750;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .reminder-message {
+      min-height: 4.8em;
+      margin: 0 0 1rem;
+      color: var(--soft-ink);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.05rem, 2vw, 1.35rem);
+      line-height: 1.45;
+    }
+
+    .reminder-button {
+      min-height: 44px;
+      padding: 0.65rem 1rem;
+      border: 1px solid var(--rose);
+      border-radius: 999px;
+      color: var(--rose-dark);
+      background: transparent;
+      font: 750 0.86rem/1 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      cursor: pointer;
+      transition: color 180ms ease, background 180ms ease, transform 180ms ease;
+    }
+
+    .reminder-button:hover {
+      color: var(--paper-light);
+      background: var(--rose-dark);
+      transform: translateY(-1px);
+    }
+
+    .reminder-button:active {
+      transform: translateY(0);
+    }
+
+    @media (max-width: 760px) {
+      .hero {
+        min-height: 92svh;
+        align-content: center;
+      }
+
+      .hero-inner {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+      }
+
+      .heart-mark {
+        width: 5.25rem;
+        justify-self: start;
+        margin-left: 0.5rem;
+        grid-row: 2;
+      }
+
+      .letter-layout {
+        grid-template-columns: 1fr;
+        gap: 2.5rem;
+      }
+
+      .reminder {
+        position: static;
+        margin: 0;
+        order: -1;
+      }
+
+      .letter {
+        box-shadow: 0.45rem 0.45rem 0 rgba(157, 93, 98, 0.08);
+      }
+    }
+
+    @media (max-width: 420px) {
+      .hero,
+      .letter-wrap {
+        padding-inline: 1.1rem;
+      }
+
+      h1 {
+        font-size: clamp(3.15rem, 18vw, 4.5rem);
+      }
+
+      .letter {
+        padding: 1.5rem 1.25rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .cta::after,
+      .reminder-button {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero" aria-labelledby="page-title">
+      <div class="hero-inner">
+        <div>
+          <p class="eyebrow">A note for you</p>
+          <h1 id="page-title">For my Mama.</h1>
+          <p class="intro">I have loved so many moments with you, and somehow you make even the uncertain things feel possible.</p>
+          <a class="cta" href="#letter">Read the letter</a>
+        </div>
+        <div class="heart-mark" aria-hidden="true">
+          <span>still you</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="letter-wrap" id="letter" aria-labelledby="letter-title">
+      <div class="letter-layout">
+        <article class="letter">
+          <h2 id="letter-title">My love,</h2>
+          <p>I have heard so many times that love is a beautiful thing to experience, and when it is shared with the right person, the journey feels worth every moment. I have never been so completely caught up in someone as I am with you. Being with you makes me happy. You make my days brighter and remind me that things can be okay as time goes on.</p>
+
+          <p>I am so happy to have you in my life. I say it often because I never want a minute to pass where you forget how deeply you are valued. You are the most beautiful person I know, inside and out.</p>
+
+          <p>After you opened up to me, I began to understand you in a way I had never seen before. I wish I could be close enough to show you, in every quiet and ordinary way, what real affection looks like. Until then, this is one small way of saying that I want to stand beside you through every season of your life. I want you to feel loved, appreciated, and supported as you continue becoming the woman God designed you to be.</p>
+
+          <p>I am ready to make sacrifices and be a steady step toward the heights you are meant to reach. I understand that pain can shape us, and I see how hard you have carried some of yours. Even in the things that have hurt you, I still see your smile, and that strength is very admirable.</p>
+
+          <p>I may not be able to take away every wound or scar in your heart, and I do not want to place that burden on myself or you. I will always offer you a safe place to turn, honest comfort, and a patient love as you continue healing at your own pace. God is at work in your healing too, and you deserve to receive care without pressure or guilt.</p>
+
+          <p>You feel like my soul mate. I cannot imagine staying out of your life, and life has felt empty in your absence. I have come to realize that you are the person I want beside me. My relationship with my father also helped me understand some of what you carry. That is why I want to meet you with patience and sincerity, and to show you, through action, that you are safe in my care.</p>
+
+          <p>I promise to keep choosing you and to keep learning what love looks like for you. I am sorry for the pain you carry, Mama. Please remember that your baby boy loves you deeply and wants to be a place of comfort in your life. I am not waiting for you to become perfect; I am committed to growing alongside you.</p>
+
+          <p>I am building, shaping, and bringing order to parts of my life so that I can give you the energy and stability you deserve. I am so obsessed and crazy about you that you are on my mind constantly. I want to keep choosing you for as long as life allows. You are an extraordinary woman, and you make me feel good. I will keep trying to do better, handle you better, and treat you in the way you deserve.</p>
+
+          <p class="signoff">Love,<br>Your baby boy</p>
+        </article>
+
+        <aside class="reminder" aria-label="A little reminder">
+          <span class="reminder-label">A little reminder</span>
+          <p class="reminder-message" id="reminder-message" aria-live="polite">You are loved exactly as you are.</p>
+          <button class="reminder-button" type="button" id="reminder-button">Another reminder</button>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const reminders = [
+      "You are loved exactly as you are.",
+      "You never have to earn your place in this love.",
+      "Your feelings are valid, even when words feel difficult.",
+      "You deserve patience, tenderness, and room to grow.",
+      "There is no rush to become anything other than yourself."
+    ];
+
+    const message = document.getElementById("reminder-message");
+    const button = document.getElementById("reminder-button");
+    let reminderIndex = 0;
+
+    button.addEventListener("click", () => {
+      reminderIndex = (reminderIndex + 1) % reminders.length;
+      message.textContent = reminders[reminderIndex];
+    });
+  </script>
+</body>
+</html>
