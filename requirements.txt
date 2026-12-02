@@ -1,0 +1,2 @@
+# This static HTML/CSS/JavaScript site has no Python package dependencies.
+# For Docker deployment, build and run the included Dockerfile.
